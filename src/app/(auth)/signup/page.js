@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { signupAction } from "./actions";
+import { getSafeNextPath } from "@/lib/auth/safe-redirect";
 
-export default function SignupPage({ searchParams }) {
-  const error = searchParams?.error;
+export default async function SignupPage({ searchParams }) {
+  const params = await searchParams;
+  const error = params?.error;
+  const next = getSafeNextPath(params?.next, "/dashboard");
 
   return (
     <main className="min-h-screen bg-slate-950 text-white flex items-center justify-center px-6">
@@ -20,6 +23,8 @@ export default function SignupPage({ searchParams }) {
         ) : null}
 
         <form action={signupAction} className="mt-6 space-y-4">
+          <input type="hidden" name="next" value={next} />
+
           <div>
             <label className="text-sm font-medium">Full name</label>
             <input

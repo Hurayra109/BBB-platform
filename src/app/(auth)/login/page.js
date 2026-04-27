@@ -5,6 +5,7 @@ import { getSafeNextPath } from "@/lib/auth/safe-redirect";
 export default async function LoginPage({ searchParams }) {
   const params = await searchParams;
   const error = params?.error;
+  const success = params?.success;
   const next = getSafeNextPath(params?.next, "/dashboard");
 
   return (
@@ -19,6 +20,12 @@ export default async function LoginPage({ searchParams }) {
         {error ? (
           <div className="mt-5 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
             {error}
+          </div>
+        ) : null}
+
+        {success ? (
+          <div className="mt-5 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+            {success}
           </div>
         ) : null}
 

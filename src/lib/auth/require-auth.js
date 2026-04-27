@@ -6,7 +6,7 @@ export async function requireAuth(allowedRoles = []) {
   const { user, profile, role } = await getCurrentUserWithProfile();
 
   if (!user) {
-    redirect("/login");
+    redirect("/login?next=/dashboard");
   }
 
   if (allowedRoles.length > 0 && !allowedRoles.includes(role)) {
