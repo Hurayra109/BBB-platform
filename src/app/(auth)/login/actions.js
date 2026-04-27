@@ -32,5 +32,18 @@ export async function loginAction(formData) {
     );
   }
 
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+
+  if (userError || !user) {
+    redirect(
+      `/login?error=${encodeURIComponent(
+        "Login succeeded, but the session cookie was not saved. Please try again."
+      )}&next=${encodeURIComponent(next)}`
+    );
+  }
+
   redirect(next);
 }
