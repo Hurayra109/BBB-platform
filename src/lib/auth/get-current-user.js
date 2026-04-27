@@ -42,15 +42,48 @@ async function createMissingProfile(user) {
   return data;
 }
 
+async function getUserFromAuth(supabase) {
+  try {
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser();
+
+    if (!error && user) {
+      return user;
+    }
+
+    if (error) {
+      console.error("Supabase getUser failed:", error.message);
+    }
+  } catch (error) {
+    console.error("Supabase getUser threw:", error.message);
+  }
+
+  try {
+    const {
+      data: { session },
+      error,
+    } = await supabase.auth.getSession();
+
+    if (error) {
+      console.error("Supabase getSession failed:", error.message);
+      return null;
+    }
+
+    return session?.user || null;
+  } catch (error) {
+    console.error("Supabase getSession threw:", error.message);
+    return null;
+  }
+}
+
 export async function getCurrentUserWithProfile() {
   const supabase = await createClient();
 
-  const {
-    data: { user },
-    error: userError,
-  } = await supabase.auth.getUser();
+  const user = await getUserFromAuth(supabase);
 
-  if (userError || !user) {
+  if (!user) {
     return {
       user: null,
       profile: null,
@@ -58,14 +91,22 @@ export async function getCurrentUserWithProfile() {
     };
   }
 
-  let { data: profile, error: profileError } = await supabase
-    .from(DB_CONTRACT.authProfileTable)
-    .select("*")
-    .eq(DB_CONTRACT.authProfileAuthUserIdColumn, user.id)
-    .maybeSingle();
+  let profile = null;
 
-  if (profileError) {
-    throw new Error(`Failed to load user profile: ${profileError.message}`);
+  try {
+    const { data, error: profileError } = await supabase
+      .from(DB_CONTRACT.authProfileTable)
+      .select("*")
+      .eq(DB_CONTRACT.authProfileAuthUserIdColumn, user.id)
+      .maybeSingle();
+
+    if (profileError) {
+      console.error("Failed to load user profile:", profileError.message);
+    } else {
+      profile = data;
+    }
+  } catch (error) {
+    console.error("Profile lookup threw:", error.message);
   }
 
   if (!profile) {

@@ -32,9 +32,31 @@ export async function updateSession(request) {
     }
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  let user = null;
+
+  try {
+    const userResult = await supabase.auth.getUser();
+    user = userResult.data.user;
+
+    if (userResult.error) {
+      console.error("Proxy getUser failed:", userResult.error.message);
+    }
+  } catch (error) {
+    console.error("Proxy getUser threw:", error.message);
+  }
+
+  if (!user) {
+    try {
+      const sessionResult = await supabase.auth.getSession();
+      user = sessionResult.data.session?.user || null;
+
+      if (sessionResult.error) {
+        console.error("Proxy getSession failed:", sessionResult.error.message);
+      }
+    } catch (error) {
+      console.error("Proxy getSession threw:", error.message);
+    }
+  }
 
   return {
     supabaseResponse,
